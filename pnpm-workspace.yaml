@@ -1,0 +1,11 @@
+packages:
+  - pos-frontend
+  - pos-api
+  - pos-auth
+  - pos-worker
+
+ignoredBuiltDependencies:
+  - '@nestjs/core'
+  - esbuild
+  - msgpackr-extract
+  - unrs-resolver

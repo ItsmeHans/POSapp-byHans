@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    box-shadow: 0 10px 30px -24px rgba(242, 79, 11, 0.7);
+  }
+  50% {
+    box-shadow: 0 22px 48px -28px rgba(242, 79, 11, 0.6);
+  }
+}
+
+body {
+  animation: float-in 0.6s ease both;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+section {
+  animation: float-in 0.7s ease both;
+}
+
+
+header {
+  animation: float-in 0.65s ease both;
+}
+
+header button:last-of-type {
+  animation: glow 2.6s ease-in-out infinite;
+}
+
+.tab-nav a {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tab-nav a:hover {
+  transform: translateY(-2px);
+}

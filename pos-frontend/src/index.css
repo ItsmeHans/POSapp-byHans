@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", "Work Sans", "Inter", system-ui, sans-serif;
+  --color-primary-50: #fff6ed;
+  --color-primary-100: #ffe6cf;
+  --color-primary-200: #ffd0a8;
+  --color-primary-300: #ffb375;
+  --color-primary-400: #ff8b3d;
+  --color-primary-500: #ff6a1a;
+  --color-primary-600: #f24f0b;
+  --color-primary-700: #cc3a0a;
+  --color-primary-800: #a52f0e;
+  --color-primary-900: #7c260f;
+  --color-ink-900: #1d1b1a;
+  --color-ink-700: #2f2a27;
+  --color-ink-500: #544a45;
+  --color-ink-300: #7a6f69;
+  --color-ink-200: #a79d96;
+  --color-ink-100: #d2c8c1;
+  --color-ink-50: #f2eeeb;
+}
+
+:root {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-weight: 400;
+  color: #1d1b1a;
+  background-color: #f7f2ee;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #fff7ee 0%, #f6efe9 40%, #efe6de 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#root {
+  min-height: 100vh;
+}
