@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '../auth/auth.guard'
 import { CategoriesService } from './categories.service'
 
@@ -15,5 +15,15 @@ export class CategoriesController {
   @Post()
   create(@Body() body: { name: string; description?: string }) {
     return this.categoriesService.create(body)
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: { name?: string; description?: string }) {
+    return this.categoriesService.update(id, body)
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.categoriesService.remove(id)
   }
 }

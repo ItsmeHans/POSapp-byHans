@@ -6,6 +6,7 @@ import { ProductsModule } from './products/products.module'
 import { AdminModule } from './admin/admin.module'
 import { AppController } from './app.controller'
 import { AppService } from './app.service'
+import { SyncModule } from './sync/sync.module'
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { AppService } from './app.service'
     AuthModule,
     ProductsModule,
     AdminModule,
+    SyncModule,
   ],
   controllers: [AppController],
   providers: [AppService],

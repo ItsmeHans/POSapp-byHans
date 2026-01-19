@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common'
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common'
 import { AuthGuard } from '../auth/auth.guard'
 import { InventoryService } from './inventory.service'
 
@@ -33,5 +33,10 @@ export class InventoryController {
     body: Partial<{ currentStock: number; minThreshold: number; warehouseId?: string }>
   ) {
     return this.inventoryService.update(id, body)
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.inventoryService.remove(id)
   }
 }

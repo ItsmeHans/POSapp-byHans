@@ -1,7 +1,14 @@
 import { create } from 'zustand'
 
 type AdminStore = {
-  activeTab: 'products' | 'categories' | 'units' | 'outlets' | 'warehouses'
+  activeTab:
+    | 'products'
+    | 'categories'
+    | 'units'
+    | 'outlets'
+    | 'warehouses'
+    | 'inventory'
+    | 'product-units'
   setActiveTab: (tab: AdminStore['activeTab']) => void
 }
 

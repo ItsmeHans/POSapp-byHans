@@ -1,4 +1,12 @@
 import { Controller, Get } from '@nestjs/common'
+import { db } from './db/db'
+import { customers } from './db/schema'
+
+const SETTINGS = [
+  { key: 'taxRate', value: '8' },
+  { key: 'receiptFooter', value: 'Thank you for visiting Amberline POS' },
+  { key: 'orderCounter', value: '4602' },
+]
 
 @Controller()
 export class AppController {
@@ -26,13 +34,14 @@ export class AppController {
   }
 
   @Get('customers')
-  getCustomers() {
-    return [
-      { name: 'Lena Park', visits: 6, spend: 186.5, tag: 'VIP' },
-      { name: 'Marco Diaz', visits: 3, spend: 92.4, tag: 'Regular' },
-      { name: 'Sofia Kim', visits: 2, spend: 48.1, tag: 'New' },
-      { name: 'Arman Noor', visits: 5, spend: 154.2, tag: 'Loyal' },
-    ]
+  async getCustomers() {
+    const rows = await db.select().from(customers).orderBy(customers.name)
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      email: row.email ?? null,
+      phone: row.phone ?? null,
+    }))
   }
 
   @Get('reports')
@@ -47,13 +56,6 @@ export class AppController {
 
   @Get('settings')
   getSettings() {
-    return [
-      { title: 'Tax settings', detail: 'Default VAT 8% applied to beverages' },
-      { title: 'Receipt footer', detail: 'Thank you for visiting Amberline POS' },
-      { title: 'Store hours', detail: 'Mon-Sat 7:00 AM - 9:00 PM' },
-      { title: 'Payment routing', detail: 'Primary terminal: Station 02' },
-      { title: 'Printer health', detail: 'All receipt printers online' },
-      { title: 'Inventory sync', detail: 'Realtime sync every 5 minutes' },
-    ]
+    return SETTINGS
   }
 }

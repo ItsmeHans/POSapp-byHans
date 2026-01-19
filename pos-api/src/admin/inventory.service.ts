@@ -39,4 +39,8 @@ export class InventoryService {
       .where(eq(inventory.id, id))
       .returning()
   }
+
+  remove(id: string) {
+    return db.delete(inventory).where(eq(inventory.id, id)).returning()
+  }
 }
