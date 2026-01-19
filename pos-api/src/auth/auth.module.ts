@@ -5,6 +5,6 @@ import { AuthGuard } from './auth.guard'
 @Module({
   imports: [HttpModule],
   providers: [AuthGuard],
-  exports: [AuthGuard],
+  exports: [AuthGuard, HttpModule],
 })
 export class AuthModule {}

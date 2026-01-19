@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { NavLink, Route, Routes } from 'react-router'
+import { useAdminStore } from './store/adminStore'
+import {
+  useAdminCategories,
+  useAdminOutlets,
+  useAdminProducts,
+  useAdminUnits,
+  useAdminWarehouses,
+} from './hooks/useAdminQueries'
+import { AuthBanner } from './components/AuthBanner'
+import './App.css'
+
 type Product = {
   id: string
   name: string
@@ -41,8 +52,6 @@ type SettingsCard = {
   title: string
   detail: string
 }
-import './App.css'
-
 type PaymentMethod = {
   id: string
   label: string
@@ -57,6 +66,7 @@ const navItems = [
   { id: 'customers', label: 'Customers', meta: '124' },
   { id: 'reports', label: 'Reports', meta: 'Today' },
   { id: 'settings', label: 'Settings', meta: '6' },
+  { id: 'admin', label: 'Admin', meta: 'Master' },
 ]
 
 const categories = ['All', 'Coffee', 'Bakery', 'Savory', 'Cold', 'Bundles']
@@ -89,6 +99,17 @@ function formatCurrency(value: number) {
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || ''
 
+async function fetchWithAuth(input: RequestInfo | URL, init?: RequestInit) {
+  const token = localStorage.getItem('pos_token')
+  return fetch(input, {
+    ...init,
+    headers: {
+      ...(init?.headers ?? {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  })
+}
+
 function useApiData<T>(endpoint: string, fallback: T) {
   const [data, setData] = useState<T>(fallback)
   const [loading, setLoading] = useState(true)
@@ -100,7 +121,7 @@ function useApiData<T>(endpoint: string, fallback: T) {
     const fetchData = async () => {
       try {
         setLoading(true)
-        const response = await fetch(`${API_BASE_URL}${endpoint}`)
+        const response = await fetchWithAuth(`${API_BASE_URL}${endpoint}`)
         if (!response.ok) {
           throw new Error('Failed to load data')
         }
@@ -777,6 +798,76 @@ function SettingsView() {
   )
 }
 
+function AdminView() {
+  const { activeTab, setActiveTab } = useAdminStore()
+  const productsQuery = useAdminProducts()
+  const categoriesQuery = useAdminCategories()
+  const unitsQuery = useAdminUnits()
+  const outletsQuery = useAdminOutlets()
+  const warehousesQuery = useAdminWarehouses()
+
+  const tabs = [
+    { id: 'products', label: 'Products', query: productsQuery },
+    { id: 'categories', label: 'Categories', query: categoriesQuery },
+    { id: 'units', label: 'Units', query: unitsQuery },
+    { id: 'outlets', label: 'Outlets', query: outletsQuery },
+    { id: 'warehouses', label: 'Warehouses', query: warehousesQuery },
+  ] as const
+
+  const active = tabs.find((tab) => tab.id === activeTab) ?? tabs[0]
+
+  return (
+    <section className="rounded-3xl border border-ink-100 bg-white/80 p-6 shadow-[0_24px_60px_-48px_rgba(37,24,14,0.45)] backdrop-blur">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-2xl font-semibold text-ink-900">Admin Hub</h2>
+          <p className="text-sm text-ink-300">Master data configuration</p>
+        </div>
+        <button className="rounded-full border border-primary-200 bg-primary-50 px-4 py-2 text-sm font-semibold text-primary-600">
+          New entry
+        </button>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              activeTab === tab.id
+                ? 'bg-primary-500 text-white shadow-[0_12px_28px_-18px_rgba(242,79,11,0.65)]'
+                : 'bg-ink-50 text-ink-500 hover:bg-primary-50'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-4">
+        <AuthBanner />
+        {active.query.isPending ? (
+          <div className="rounded-2xl border border-dashed border-ink-100 bg-ink-50/80 p-6 text-sm text-ink-300">
+            Loading {active.label.toLowerCase()}...
+          </div>
+        ) : null}
+        {active.query.isError ? (
+          <div className="rounded-2xl border border-rose-100 bg-rose-50 p-6 text-sm text-rose-600">
+            {(active.query.error as Error).message}
+          </div>
+        ) : null}
+        {active.query.data ? (
+          <div className="rounded-2xl border border-ink-100 bg-white px-4 py-4">
+            <pre className="whitespace-pre-wrap text-xs text-ink-500">
+              {JSON.stringify(active.query.data, null, 2)}
+            </pre>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  )
+}
+
 function OrdersFallback() {
   return (
     <section className="rounded-3xl border border-ink-100 bg-white/80 p-6 text-sm text-ink-300">
@@ -886,6 +977,7 @@ function AppLayout() {
               <Route path="/customers" element={<CustomersView />} />
               <Route path="/reports" element={<ReportsView />} />
               <Route path="/settings" element={<SettingsView />} />
+              <Route path="/admin" element={<AdminView />} />
               <Route path="*" element={<OrdersFallback />} />
             </Routes>
           </main>

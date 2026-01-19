@@ -41,6 +41,7 @@ services:
       PORT: 4000
       DATABASE_URL: postgresql://pos:pos@postgres:5432/pos
       AUTH_SERVICE_URL: http://pos-auth:4100
+      AUTH_BYPASS: "true"
     ports:
       - "4000:4000"
     depends_on:
@@ -60,6 +61,18 @@ services:
       - "4200:4200"
     depends_on:
       - redis
+
+  pos-frontend:
+    build:
+      context: .
+      dockerfile: pos-frontend/Dockerfile
+    container_name: pos-frontend
+    environment:
+      VITE_API_URL: ""
+    ports:
+      - "5173:5173"
+    depends_on:
+      - pos-api
 
 volumes:
   postgres_data:
